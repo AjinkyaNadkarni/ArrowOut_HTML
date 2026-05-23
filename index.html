@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arrow Out — Premium Puzzle Game</title>
+  <style>
+    :root {
+      --bg-dark: #070913;
+      --bg-card: rgba(18, 22, 41, 0.75);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(0, 242, 254, 0.15);
+      
+      --primary: #00f2fe;
+      --primary-rgb: 0, 242, 254;
+      --primary-glow: rgba(0, 242, 254, 0.35);
+      
+      --secondary: #ff007f;
+      --secondary-rgb: 255, 0, 127;
+      --secondary-glow: rgba(255, 0, 127, 0.35);
+      
+      --gold: #ffd700;
+      --gold-glow: rgba(255, 215, 0, 0.4);
+      
+      --text-main: #f0f5fc;
+      --text-muted: #8fa4bc;
+      --font-stack: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(0, 242, 254, 0.04) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(255, 0, 127, 0.04) 0%, transparent 40%);
+      color: var(--text-main);
+      font-family: var(--font-stack);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 15px;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism panel styling */
+    .glass-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      box-shadow: 
+        0 15px 35px rgba(0, 0, 0, 0.6),
+        inset 0 1px 1px rgba(255, 255, 255, 0.05);
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Header styles */
+    header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(0, 242, 254, 0.3));
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    /* Toolbar / Controls Row */
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      gap: 10px;
+    }
+
+    .select-wrapper {
+      position: relative;
+      flex-grow: 1;
+    }
+
+    select {
+      width: 100%;
+      background: rgba(10, 14, 28, 0.8);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      color: var(--text-main);
+      padding: 8px 32px 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      appearance: none;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    select:hover, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 10px var(--border-glow);
+    }
+
+    .select-wrapper::after {
+      content: '▾';
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 0.9rem;
+    }
+
+    .icon-btn {
+      background: rgba(10, 14, 28, 0.8);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      color: var(--text-main);
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      outline: none;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: 0 0 10px var(--border-glow);
+      transform: scale(1.05);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Stats Panel */
+    .stats-panel {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Hearts container */
+    .hearts-container {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .heart-svg {
+      width: 22px;
+      height: 22px;
+      color: var(--secondary);
+      filter: drop-shadow(0 0 4px var(--secondary-glow));
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .heart-svg.lost {
+      color: rgba(255, 255, 255, 0.1);
+      filter: none;
+      transform: scale(0.85);
+    }
+
+    /* Game Board Grid Container */
+    .grid-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .game-grid {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      background: rgba(10, 14, 28, 0.4);
+      box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+
+    /* Shake animation for grid on collision */
+    .game-grid.shake {
+      animation: gridShake 0.35s ease;
+    }
+
+    @keyframes gridShake {
+      0%, 100% { transform: translateX(0); }
+      15%, 75% { transform: translateX(-6px); }
+      30%, 90% { transform: translateX(6px); }
+      45% { transform: translateX(-4px); }
+      60% { transform: translateX(4px); }
+    }
+
+    /* Background socket grid */
+    .grid-background {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(var(--grid-size, 5), 1fr);
+      grid-template-rows: repeat(var(--grid-size, 5), 1fr);
+    }
+
+    .bg-cell {
+      margin: 5px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Active Arrow Chip */
+    .arrow-card {
+      position: absolute;
+      transition: left 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+                  top 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      will-change: left, top;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .arrow-inner {
+      margin: 5px;
+      width: calc(100% - 10px);
+      height: calc(100% - 10px);
+      background: linear-gradient(135deg, rgba(20, 28, 48, 0.95), rgba(30, 48, 72, 0.95));
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      box-shadow: 
+        0 4px 10px rgba(0, 0, 0, 0.3),
+        0 0 12px var(--primary-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                  border-color 0.2s, 
+                  box-shadow 0.2s;
+    }
+
+    .arrow-card:hover .arrow-inner {
+      box-shadow: 
+        0 6px 15px rgba(0, 0, 0, 0.4),
+        0 0 20px rgba(0, 242, 254, 0.5);
+    }
+
+    /* Micro-interactions: directional nudges on hover */
+    .arrow-card.up:hover .arrow-inner { transform: translateY(-5px); }
+    .arrow-card.right:hover .arrow-inner { transform: translateX(5px); }
+    .arrow-card.down:hover .arrow-inner { transform: translateY(5px); }
+    .arrow-card.left:hover .arrow-inner { transform: translateX(-5px); }
+
+    /* Colliding state (flashing magenta) */
+    .arrow-card.colliding .arrow-inner {
+      border-color: var(--secondary);
+      box-shadow: 
+        0 0 25px rgba(255, 0, 127, 0.8),
+        inset 0 0 8px rgba(255, 0, 127, 0.5);
+      animation: collisionFlash 0.15s ease infinite alternate;
+    }
+
+    @keyframes collisionFlash {
+      0% { filter: brightness(1); }
+      100% { filter: brightness(1.5); }
+    }
+
+    /* SVG arrow styling & rotations */
+    .arrow-svg {
+      width: 48%;
+      height: 48%;
+      color: var(--primary);
+      filter: drop-shadow(0 0 3px var(--primary-glow));
+      transition: all 0.25s ease;
+    }
+
+    .arrow-card:hover .arrow-svg {
+      color: #ffffff;
+      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
+    }
+
+    .arrow-card.up .arrow-svg { transform: rotate(0deg); }
+    .arrow-card.right .arrow-svg { transform: rotate(90deg); }
+    .arrow-card.down .arrow-svg { transform: rotate(180deg); }
+    .arrow-card.left .arrow-svg { transform: rotate(270deg); }
+
+    /* Arrow fade/slide out styling */
+    .arrow-card.exiting {
+      opacity: 0;
+      transition: left 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+                  top 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  opacity 0.2s ease 0.1s;
+    }
+
+    /* Floating UI Overlay for Win / Game Over */
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      background: rgba(6, 8, 16, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 30px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      z-index: 10;
+    }
+
+    .overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .overlay-title {
+      font-size: 2rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .overlay-title.win {
+      background: linear-gradient(135deg, #ffd700 0%, #f1c40f 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(255, 215, 0, 0.3));
+    }
+
+    .overlay-title.lose {
+      background: linear-gradient(135deg, #ff007f 0%, #ff4b93 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(255, 0, 127, 0.3));
+    }
+
+    .overlay-desc {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+
+    /* Buttons */
+    .btn {
+      background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+      border: none;
+      border-radius: 12px;
+      color: #070913;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 12px 24px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      outline: none;
+    }
+
+    .btn:hover {
+      box-shadow: 0 6px 20px rgba(0, 242, 254, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      box-shadow: none;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--text-muted);
+      box-shadow: none;
+    }
+
+    .restart-btn {
+      width: 100%;
+      padding: 14px;
+    }
+
+    /* Floaty -1 Heart animation effect */
+    .floaty-text {
+      position: absolute;
+      color: var(--secondary);
+      font-size: 1.3rem;
+      font-weight: 800;
+      pointer-events: none;
+      filter: drop-shadow(0 0 5px rgba(255, 0, 127, 0.5));
+      animation: floatUp 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+      z-index: 5;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translate(-50%, -50%) translateY(0) scale(0.7); opacity: 0; }
+      20% { transform: translate(-50%, -50%) translateY(-15px) scale(1.2); opacity: 1; }
+      100% { transform: translate(-50%, -50%) translateY(-50px) scale(0.9); opacity: 0; }
+    }
+
+    /* Grid Spark/Blast wave effect */
+    .spark-ring {
+      position: absolute;
+      border: 2px solid var(--secondary);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      animation: shockwave 0.5s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+      z-index: 4;
+    }
+
+    @keyframes shockwave {
+      0% { width: 0px; height: 0px; opacity: 1; border-color: var(--secondary); }
+      100% { width: 140px; height: 140px; opacity: 0; border-color: rgba(255, 0, 127, 0); }
+    }
+
+    /* Info Overlay (How to Play) */
+    .info-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(5, 7, 14, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .info-modal.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .info-content {
+      width: 100%;
+      max-width: 400px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transform: scale(0.9);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .info-modal.active .info-content {
+      transform: scale(1);
+    }
+
+    .info-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 10px;
+    }
+
+    .info-body {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .info-rule {
+      display: flex;
+      gap: 10px;
+    }
+
+    .info-bullet {
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    /* Keyframe Utilities */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Footer styling */
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.15);
+      margin-top: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Media query fixes for smaller heights */
+    @media (max-height: 700px) {
+      .app-container {
+        gap: 10px;
+      }
+      body {
+        padding: 10px 15px;
+      }
+      h1 {
+        font-size: 1.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Title / Subtitle -->
+    <header>
+      <h1>Arrow Out</h1>
+      <div class="subtitle">Slide all arrows safely off the board</div>
+    </header>
+
+    <!-- Toolbar controls -->
+    <div class="glass-panel controls-row">
+      <div class="select-wrapper">
+        <select id="level-select">
+          <option value="0">Level 1: Launch Pad (3x3)</option>
+          <option value="1">Level 2: The Chain (4x4)</option>
+          <option value="2">Level 3: Cross Roads (5x5)</option>
+          <option value="3">Level 4: Interlock (5x5)</option>
+          <option value="4">Level 5: Grand Loop (6x6)</option>
+          <option value="procedural_5">Procedural: 5x5 Grid</option>
+          <option value="procedural_6">Procedural: 6x6 Grid</option>
+        </select>
+      </div>
+      <button class="icon-btn" id="mute-btn" title="Toggle Sound">
+        <!-- Speaker Icon -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="sound-icon">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+      </button>
+      <button class="icon-btn" id="help-btn" title="How to Play">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Stats row -->
+    <div class="glass-panel stats-panel">
+      <div class="stat-box">
+        <span class="stat-label">Hearts</span>
+        <div class="hearts-container" id="hearts-container">
+          <!-- Rendered by JS dynamically -->
+        </div>
+      </div>
+      <div class="stat-box" style="text-align: right;">
+        <span class="stat-label">Moves</span>
+        <span class="stat-value" id="moves-count">0</span>
+      </div>
+    </div>
+
+    <!-- Board outer shell -->
+    <div class="glass-panel grid-container">
+      
+      <!-- Relative board area -->
+      <div class="game-grid" id="game-grid">
+        
+        <!-- Sockets layer (Background cells) -->
+        <div class="grid-background" id="grid-background">
+          <!-- Rendered dynamically -->
+        </div>
+        
+        <!-- Interactive arrow chip overlay will render here -->
+
+        <!-- Game Over Overlay -->
+        <div class="overlay" id="gameover-overlay">
+          <div class="overlay-title lose">Game Over</div>
+          <div class="overlay-desc">You ran out of lives! Make sure to trace the path and clear the blocking arrows first.</div>
+          <button class="btn" onclick="game.restartLevel()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+            </svg>
+            Try Again
+          </button>
+        </div>
+
+        <!-- Level Win Overlay -->
+        <div class="overlay" id="win-overlay">
+          <div class="overlay-title win">Level Cleared!</div>
+          <div class="overlay-desc">Fantastic pathfinding skills! All arrows have successfully exited the grid.</div>
+          <button class="btn" id="next-level-btn" onclick="game.nextLevel()">
+            Next Level
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Actions bottom -->
+    <button class="btn btn-secondary restart-btn" onclick="game.restartLevel()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+      </svg>
+      Reset Current Board
+    </button>
+
+  </div>
+
+  <!-- Help Overlay -->
+  <div class="info-modal" id="info-modal">
+    <div class="glass-panel info-content">
+      <div class="info-title">How to Play</div>
+      <div class="info-body">
+        <div class="info-rule">
+          <span class="info-bullet">1.</span>
+          <span>Click any arrow to <strong>launch</strong> it in the direction it points.</span>
+        </div>
+        <div class="info-rule">
+          <span class="info-bullet">2.</span>
+          <span>It slides smoothly cell-by-cell until it fully <strong>exits</strong> the grid boundary.</span>
+        </div>
+        <div class="info-rule">
+          <span class="info-bullet">3.</span>
+          <span>If it runs into another arrow, they <strong>collide</strong>! You lose a 💔, and the arrow slides back to its original position.</span>
+        </div>
+        <div class="info-rule">
+          <span class="info-bullet">4.</span>
+          <span>Clear all arrows to <strong>Win</strong>! Lose 3 hearts and it's <strong>Game Over</strong>. Think carefully about the correct clearing order!</span>
+        </div>
+      </div>
+      <button class="btn restart-btn" id="close-help-btn" style="margin-top: 10px;">Got It!</button>
+    </div>
+  </div>
+
+  <footer>
+    Arrow Out Engine • Single-file Portable Edition
+  </footer>
+
+  <script>
+    // --- Synthesized Audio Subsystem ---
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = localStorage.getItem('arrow_out_muted') === 'true';
+      }
+
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        localStorage.setItem('arrow_out_muted', this.muted);
+        return this.muted;
+      }
+
+      playLaunch() {
+        if (this.muted) return;
+        this.init();
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(160, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(750, this.ctx.currentTime + 0.22);
+          
+          gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.22);
+          
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.22);
+        } catch (e) {
+          console.error("Audio error:", e);
+        }
+      }
+
+      playCollision() {
+        if (this.muted) return;
+        this.init();
+        try {
+          // Deep synthetic thud
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(140, this.ctx.currentTime);
+          osc.frequency.linearRampToValueAtTime(45, this.ctx.currentTime + 0.28);
+          
+          gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.28);
+          
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(350, this.ctx.currentTime);
+          
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.28);
+        } catch (e) {
+          console.error("Audio error:", e);
+        }
+      }
+
+      playWin() {
+        if (this.muted) return;
+        this.init();
+        try {
+          const notes = [261.63, 329.63, 392.00, 523.25]; // C4, E4, G4, C5 major arpeggio
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime + idx * 0.08);
+            
+            gain.gain.setValueAtTime(0, this.ctx.currentTime + idx * 0.08);
+            gain.gain.linearRampToValueAtTime(0.12, this.ctx.currentTime + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.08 + 0.32);
+            
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            
+            osc.start(this.ctx.currentTime + idx * 0.08);
+            osc.stop(this.ctx.currentTime + idx * 0.08 + 0.35);
+          });
+        } catch (e) {
+          console.error("Audio error:", e);
+        }
+      }
+
+      playGameOver() {
+        if (this.muted) return;
+        this.init();
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(220, this.ctx.currentTime);
+          osc.frequency.linearRampToValueAtTime(70, this.ctx.currentTime + 0.6);
+          
+          gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.6);
+          
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.6);
+        } catch (e) {
+          console.error("Audio error:", e);
+        }
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // --- Hardcoded Levels ---
+    const STAGES = [
+      {
+        name: "Level 1: Launch Pad (3x3)",
+        gridSize: 3,
+        arrows: [
+          { id: "L1_1", row: 1, col: 1, dir: "right" },
+          { id: "L1_2", row: 1, col: 2, dir: "up" },
+          { id: "L1_3", row: 2, col: 2, dir: "left" }
+        ]
+      },
+      {
+        name: "Level 2: The Chain (4x4)",
+        gridSize: 4,
+        arrows: [
+          { id: "L2_1", row: 1, col: 1, dir: "right" },
+          { id: "L2_2", row: 1, col: 2, dir: "right" },
+          { id: "L2_3", row: 2, col: 2, dir: "down" },
+          { id: "L2_4", row: 3, col: 2, dir: "left" },
+          { id: "L2_5", row: 3, col: 1, dir: "up" }
+        ]
+      },
+      {
+        name: "Level 3: Cross Roads (5x5)",
+        gridSize: 5,
+        arrows: [
+          { id: "L3_1", row: 1, col: 2, dir: "up" },
+          { id: "L3_2", row: 2, col: 1, dir: "left" },
+          { id: "L3_3", row: 2, col: 2, dir: "right" },
+          { id: "L3_4", row: 2, col: 3, dir: "right" },
+          { id: "L3_5", row: 3, col: 2, dir: "down" },
+          { id: "L3_6", row: 3, col: 3, dir: "up" }
+        ]
+      },
+      {
+        name: "Level 4: Interlock (5x5)",
+        gridSize: 5,
+        arrows: [
+          { id: "L4_1", row: 0, col: 2, dir: "down" },
+          { id: "L4_2", row: 1, col: 2, dir: "right" },
+          { id: "L4_3", row: 1, col: 3, dir: "down" },
+          { id: "L4_4", row: 2, col: 3, dir: "left" },
+          { id: "L4_5", row: 2, col: 2, dir: "left" },
+          { id: "L4_6", row: 2, col: 1, dir: "up" },
+          { id: "L4_7", row: 1, col: 1, dir: "right" },
+          { id: "L4_8", row: 3, col: 3, dir: "right" }
+        ]
+      },
+      {
+        name: "Level 5: Grand Loop (6x6)",
+        gridSize: 6,
+        arrows: [
+          { id: "L5_1", row: 1, col: 1, dir: "right" },
+          { id: "L5_2", row: 1, col: 2, dir: "right" },
+          { id: "L5_3", row: 1, col: 3, dir: "down" },
+          { id: "L5_4", row: 2, col: 3, dir: "down" },
+          { id: "L5_5", row: 3, col: 3, dir: "left" },
+          { id: "L5_6", row: 3, col: 2, dir: "left" },
+          { id: "L5_7", row: 3, col: 1, dir: "up" },
+          { id: "L5_8", row: 2, col: 1, dir: "left" }, // Loop Breaker!
+          { id: "L5_9", row: 4, col: 4, dir: "right" },
+          { id: "L5_10", row: 4, col: 2, dir: "down" },
+          { id: "L5_11", row: 0, col: 0, dir: "left" }
+        ]
+      }
+    ];
+
+    // --- Procedural Generation Engine ---
+    // Perfect grid depth solver (verifies if arrows can exit completely without collisions)
+    function solveGrid(size, arrowList) {
+      let temp = arrowList.map(a => ({ ...a, cleared: false }));
+      let progress = true;
+
+      while (progress) {
+        progress = false;
+        for (let arrow of temp) {
+          if (arrow.cleared) continue;
+
+          let r = arrow.row;
+          let c = arrow.col;
+          let dr = 0, dc = 0;
+
+          if (arrow.dir === 'up') dr = -1;
+          else if (arrow.dir === 'down') dr = 1;
+          else if (arrow.dir === 'left') dc = -1;
+          else if (arrow.dir === 'right') dc = 1;
+
+          let clear = true;
+          let currR = r + dr;
+          let currC = c + dc;
+
+          while (currR >= 0 && currR < size && currC >= 0 && currC < size) {
+            let blocked = temp.find(a => !a.cleared && a.row === currR && a.col === currC);
+            if (blocked) {
+              clear = false;
+              break;
+            }
+            currR += dr;
+            currC += dc;
+          }
+
+          if (clear) {
+            arrow.cleared = true;
+            progress = true;
+            break; // start scan loop again to account for newly freed arrows
+          }
+        }
+      }
+
+      return temp.every(a => a.cleared);
+    }
+
+    // Procedural level generator
+    function generateSolvableBoard(size) {
+      let attempts = 0;
+      // Target around 40% cell utilization for optimal puzzle density
+      const numArrows = Math.floor(size * size * 0.4);
+
+      while (attempts < 300) {
+        attempts++;
+        let arrows = [];
+        let occupied = new Set();
+
+        for (let i = 0; i < numArrows; i++) {
+          let r, c;
+          let placementTries = 0;
+          do {
+            r = Math.floor(Math.random() * size);
+            c = Math.floor(Math.random() * size);
+            placementTries++;
+          } while (occupied.has(`${r},${c}`) && placementTries < 40);
+
+          if (placementTries >= 40) continue;
+
+          occupied.add(`${r},${c}`);
+          const dirs = ['up', 'down', 'left', 'right'];
+          const dir = dirs[Math.floor(Math.random() * dirs.length)];
+
+          arrows.push({
+            id: `rand_${i}`,
+            row: r,
+            col: c,
+            dir: dir
+          });
+        }
+
+        // Verify solvability
+        if (arrows.length >= 3 && solveGrid(size, arrows)) {
+          return {
+            name: `Procedural ${size}x${size} (${arrows.length} Arrows)`,
+            gridSize: size,
+            arrows: arrows
+          };
+        }
+      }
+
+      // Fallback puzzle in case solver gets unlucky
+      return {
+        name: `Procedural Fallback (${size}x${size})`,
+        gridSize: size,
+        arrows: [
+          { id: "fb_1", row: 1, col: 1, dir: "right" },
+          { id: "fb_2", row: 1, col: 2, dir: "down" },
+          { id: "fb_3", row: 2, col: 2, dir: "left" }
+        ]
+      };
+    }
+
+    // --- Game Controller Engine ---
+    class GameController {
+      constructor() {
+        this.currentStageIndex = 0; 
+        this.isProcedural = false;
+        this.proceduralSize = 5;
+
+        this.gridSize = 5;
+        this.arrows = []; // working copy of arrows
+        this.moves = 0;
+        this.lives = 3;
+        
+        this.isAnimating = false;
+        
+        // DOM bindings
+        this.gridEl = document.getElementById('game-grid');
+        this.bgEl = document.getElementById('grid-background');
+        this.heartsContainer = document.getElementById('hearts-container');
+        this.movesEl = document.getElementById('moves-count');
+        this.levelSelectEl = document.getElementById('level-select');
+        this.winOverlay = document.getElementById('win-overlay');
+        this.loseOverlay = document.getElementById('gameover-overlay');
+        this.nextBtn = document.getElementById('next-level-btn');
+      }
+
+      init() {
+        this.loadStage();
+        this.levelSelectEl.addEventListener('change', (e) => {
+          const val = e.target.value;
+          if (val.startsWith('procedural_')) {
+            this.isProcedural = true;
+            this.proceduralSize = parseInt(val.split('_')[1]);
+          } else {
+            this.isProcedural = false;
+            this.currentStageIndex = parseInt(val);
+          }
+          this.loadStage();
+        });
+      }
+
+      loadStage() {
+        // Clear active overlays
+        this.winOverlay.classList.remove('active');
+        this.loseOverlay.classList.remove('active');
+        this.isAnimating = false;
+        
+        this.moves = 0;
+        this.lives = 3;
+        this.movesEl.textContent = this.moves;
+        this.updateHeartsDisplay();
+
+        let stageData;
+        if (this.isProcedural) {
+          stageData = generateSolvableBoard(this.proceduralSize);
+          this.nextBtn.style.display = 'none'; // hide next for custom levels, they can just hit reset/regenerate
+        } else {
+          stageData = STAGES[this.currentStageIndex];
+          this.nextBtn.style.display = 'inline-flex';
+        }
+
+        this.gridSize = stageData.gridSize;
+        // Deep copy arrows array
+        this.arrows = stageData.arrows.map(a => ({ ...a, cleared: false }));
+        
+        // Dynamically style CSS variables
+        this.gridEl.style.setProperty('--grid-size', this.gridSize);
+        this.bgEl.style.setProperty('--grid-size', this.gridSize);
+
+        this.renderBoard();
+      }
+
+      renderBoard() {
+        // Render empty socket cells
+        this.bgEl.innerHTML = '';
+        const cellCount = this.gridSize * this.gridSize;
+        for (let i = 0; i < cellCount; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'bg-cell';
+          this.bgEl.appendChild(cell);
+        }
+
+        // Clean previous arrows
+        const existingArrows = this.gridEl.querySelectorAll('.arrow-card');
+        existingArrows.forEach(el => el.remove());
+
+        // Render arrow chips
+        this.arrows.forEach(arrow => {
+          const card = document.createElement('div');
+          card.className = `arrow-card ${arrow.dir}`;
+          card.dataset.id = arrow.id;
+          
+          // Absolute percentage positioning matching grid space
+          card.style.width = `calc(100% / ${this.gridSize})`;
+          card.style.height = `calc(100% / ${this.gridSize})`;
+          card.style.left = `calc(100% / ${this.gridSize} * ${arrow.col})`;
+          card.style.top = `calc(100% / ${this.gridSize} * ${arrow.row})`;
+
+          card.innerHTML = `
+            <div class="arrow-inner">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="arrow-svg">
+                <line x1="12" y1="19" x2="12" y2="5"></line>
+                <polyline points="5 12 12 5 19 12"></polyline>
+              </svg>
+            </div>
+          `;
+
+          card.addEventListener('click', () => this.launchArrow(arrow.id));
+          this.gridEl.appendChild(card);
+        });
+      }
+
+      updateHeartsDisplay() {
+        this.heartsContainer.innerHTML = '';
+        for (let i = 1; i <= 3; i++) {
+          const heart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          heart.setAttribute('class', `heart-svg ${i > this.lives ? 'lost' : ''}`);
+          heart.setAttribute('viewBox', '0 0 24 24');
+          heart.setAttribute('fill', 'currentColor');
+          
+          heart.innerHTML = `
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          `;
+          this.heartsContainer.appendChild(heart);
+        }
+      }
+
+      launchArrow(arrowId) {
+        if (this.isAnimating || this.lives <= 0) return;
+        
+        const arrow = this.arrows.find(a => a.id === arrowId);
+        if (!arrow || arrow.cleared) return;
+
+        this.isAnimating = true;
+        this.moves++;
+        this.movesEl.textContent = this.moves;
+
+        sound.init(); // Warm up Web Audio API
+
+        const cardEl = this.gridEl.querySelector(`.arrow-card[data-id="${arrow.id}"]`);
+
+        // Compute direction vector
+        let dr = 0, dc = 0;
+        if (arrow.dir === 'up') dr = -1;
+        else if (arrow.dir === 'down') dr = 1;
+        else if (arrow.dir === 'left') dc = -1;
+        else if (arrow.dir === 'right') dc = 1;
+
+        // Trace pathway for collision checking
+        let currR = arrow.row + dr;
+        let currC = arrow.col + dc;
+        let blockingArrow = null;
+
+        while (currR >= 0 && currR < this.gridSize && currC >= 0 && currC < this.gridSize) {
+          const hit = this.arrows.find(a => !a.cleared && a.row === currR && a.col === currC);
+          if (hit) {
+            blockingArrow = hit;
+            break;
+          }
+          currR += dr;
+          currC += dc;
+        }
+
+        if (blockingArrow) {
+          // --- Collision Flow ---
+          // Target position is the cell right before the blocker
+          const targetR = blockingArrow.row - dr;
+          const targetC = blockingArrow.col - dc;
+
+          // Slide forward to collision point
+          cardEl.style.left = `calc(100% / ${this.gridSize} * ${targetC})`;
+          cardEl.style.top = `calc(100% / ${this.gridSize} * ${targetR})`;
+          sound.playLaunch();
+
+          setTimeout(() => {
+            // Impact moment
+            sound.playCollision();
+            this.lives--;
+            this.updateHeartsDisplay();
+
+            // Trigger visual visual shockwaves/shakes
+            this.gridEl.classList.add('shake');
+            cardEl.classList.add('colliding');
+            
+            // Spawn floaty spark effects
+            const impactX = (blockingArrow.col + 0.5 - (dc * 0.5)) * (this.gridEl.clientWidth / this.gridSize);
+            const impactY = (blockingArrow.row + 0.5 - (dr * 0.5)) * (this.gridEl.clientHeight / this.gridSize);
+            this.spawnImpactSparks(impactX, impactY);
+
+            setTimeout(() => {
+              // Reset board/arrow shakes
+              this.gridEl.classList.remove('shake');
+              cardEl.classList.remove('colliding');
+
+              // Retreat arrow to original starting position
+              cardEl.style.left = `calc(100% / ${this.gridSize} * ${arrow.col})`;
+              cardEl.style.top = `calc(100% / ${this.gridSize} * ${arrow.row})`;
+
+              setTimeout(() => {
+                this.isAnimating = false;
+                
+                // Trigger game over overlay if hearts depleted
+                if (this.lives <= 0) {
+                  sound.playGameOver();
+                  this.loseOverlay.classList.add('active');
+                }
+              }, 300); // Wait for return slide transition to finish
+            }, 350); // Pause duration at collision point
+          }, 300); // Slide duration to collision point
+
+        } else {
+          // --- Escape Exit Flow ---
+          // Calculate off-board border position
+          let exitR = arrow.row;
+          let exitC = arrow.col;
+          
+          if (arrow.dir === 'up') exitR = -1;
+          else if (arrow.dir === 'down') exitR = this.gridSize;
+          else if (arrow.dir === 'left') exitC = -1;
+          else if (arrow.dir === 'right') exitC = this.gridSize;
+
+          arrow.cleared = true; // immediately mark state as empty
+          
+          // Animate sliding off-screen
+          cardEl.classList.add('exiting');
+          cardEl.style.left = `calc(100% / ${this.gridSize} * ${exitC})`;
+          cardEl.style.top = `calc(100% / ${this.gridSize} * ${exitR})`;
+          sound.playLaunch();
+
+          setTimeout(() => {
+            cardEl.remove();
+            this.isAnimating = false;
+            this.checkWinCondition();
+          }, 300); // Wait for exit slide transition to finish
+        }
+      }
+
+      spawnImpactSparks(x, y) {
+        // Spark shockwave ring
+        const ring = document.createElement('div');
+        ring.className = 'spark-ring';
+        ring.style.left = `${x}px`;
+        ring.style.top = `${y}px`;
+        this.gridEl.appendChild(ring);
+
+        // Floaty text pop
+        const floaty = document.createElement('div');
+        floaty.className = 'floaty-text';
+        floaty.textContent = '-1 💔';
+        floaty.style.left = `${x}px`;
+        floaty.style.top = `${y - 15}px`;
+        this.gridEl.appendChild(floaty);
+
+        // Cleanup
+        setTimeout(() => {
+          ring.remove();
+          floaty.remove();
+        }, 850);
+      }
+
+      checkWinCondition() {
+        const remaining = this.arrows.filter(a => !a.cleared);
+        if (remaining.length === 0) {
+          setTimeout(() => {
+            sound.playWin();
+            this.winOverlay.classList.add('active');
+          }, 150);
+        }
+      }
+
+      restartLevel() {
+        this.loadStage();
+      }
+
+      nextLevel() {
+        if (this.isProcedural) return;
+        this.currentStageIndex = (this.currentStageIndex + 1) % STAGES.length;
+        this.levelSelectEl.value = this.currentStageIndex.toString();
+        this.loadStage();
+      }
+    }
+
+    const game = new GameController();
+    window.addEventListener('DOMContentLoaded', () => game.init());
+
+    // --- Audio Control Panel ---
+    const muteBtn = document.getElementById('mute-btn');
+    const soundIcon = document.getElementById('sound-icon');
+
+    function updateMuteButtonState(isMuted) {
+      if (isMuted) {
+        soundIcon.innerHTML = `
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        `;
+        muteBtn.title = "Unmute Sounds";
+      } else {
+        soundIcon.innerHTML = `
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        `;
+        muteBtn.title = "Mute Sounds";
+      }
+    }
+
+    // Load initial mute state
+    updateMuteButtonState(sound.muted);
+
+    muteBtn.addEventListener('click', () => {
+      sound.init(); // Warm up on interaction
+      const isMuted = sound.toggleMute();
+      updateMuteButtonState(isMuted);
+    });
+
+    // --- How to Play Modal Logic ---
+    const helpBtn = document.getElementById('help-btn');
+    const closeHelpBtn = document.getElementById('close-help-btn');
+    const infoModal = document.getElementById('info-modal');
+
+    helpBtn.addEventListener('click', () => {
+      sound.init();
+      infoModal.classList.add('active');
+    });
+
+    const closeHelp = () => infoModal.classList.remove('active');
+    closeHelpBtn.addEventListener('click', closeHelp);
+    infoModal.addEventListener('click', (e) => {
+      if (e.target === infoModal) closeHelp();
+    });
+  </script>
+</body>
+</html>
